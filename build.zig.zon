@@ -1,6 +1,7 @@
 .{
     .name = .zpix,
     .version = "0.1.0",
+    .minimum_zig_version = "0.16.0",
     .dependencies = .{
         .stb = .{
             .url = "git+https://github.com/nothings/stb#f1c79c02822848a9bed4315b12c8c8f3761e1296",

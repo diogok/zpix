@@ -54,7 +54,7 @@ Test fixtures are in `test/fixtures/`.
 - Prefer `*const` for read-only pointer parameters
 - Use `@This()` directly (see docs/CODING_CONVENTIONS.md)
 
-### Io threading (Zig 0.16)
+### Io threading (Zig 0.17)
 
 Public APIs that touch the filesystem take an `io: std.Io` parameter as the
 **first** argument, before the allocator. Memory-only variants don't need it.

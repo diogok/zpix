@@ -127,7 +127,7 @@ const HuffCode = struct {
 };
 
 fn buildHuffCodes(bits: [16]u8, vals: []const u8) [256]HuffCode {
-    var result: [256]HuffCode = [_]HuffCode{.{ .code = 0, .len = 0 }} ** 256;
+    var result: [256]HuffCode = @splat(.{ .code = 0, .len = 0 });
     var code: u16 = 0;
     var symbol_index: usize = 0;
 

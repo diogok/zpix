@@ -38,7 +38,6 @@ pub const DecodeError = error{
 /// Shared PNG decoding context - extracts header info and decompressed scanlines
 /// from a PNG reader. Used by png.zig for decoding.
 pub const PngDecodeContext = struct {
-
     width: u32,
     height: u32,
     channels: u8,
@@ -51,7 +50,7 @@ pub const PngDecodeContext = struct {
     palette: [256][3]u8 = undefined,
     palette_len: u16 = 0,
     /// Per-index alpha values from tRNS chunk. Entries beyond trns_len are opaque (255).
-    trns: [256]u8 = [_]u8{255} ** 256,
+    trns: [256]u8 = @splat(255),
     trns_len: u16 = 0,
 
     pub fn init(allocator: Allocator, reader: *std.Io.Reader) (DecodeError || Allocator.Error || std.Io.Reader.Error)!@This() {
@@ -72,7 +71,7 @@ pub const PngDecodeContext = struct {
         defer idat_data.deinit(allocator);
         var palette: [256][3]u8 = undefined;
         var palette_len: u16 = 0;
-        var trns: [256]u8 = [_]u8{255} ** 256;
+        var trns: [256]u8 = @splat(255);
         var trns_len: u16 = 0;
 
         // Parse chunks

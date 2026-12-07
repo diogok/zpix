@@ -68,16 +68,16 @@ const Component = struct {
 
 const HuffmanTable = struct {
     // Fast lookup: FAST_BITS index -> packed (code_length << 8 | symbol), 0xFFFF = slow
-    fast: [FAST_SIZE]u16 = [_]u16{0xFFFF} ** FAST_SIZE,
+    fast: [FAST_SIZE]u16 = @splat(0xFFFF),
     // For slow path: symbol and code length for all codes, sorted by code
-    symbols: [256]u8 = [_]u8{0} ** 256,
-    code_of: [256]u32 = [_]u32{0} ** 256, // The Huffman code for symbol index k
-    size_of: [256]u8 = [_]u8{0} ** 256, // The code length for symbol index k
+    symbols: [256]u8 = @splat(0),
+    code_of: [256]u32 = @splat(0), // The Huffman code for symbol index k
+    size_of: [256]u8 = @splat(0), // The code length for symbol index k
     num_symbols: usize = 0,
     // For fast slow path: first code and first symbol index at each bit length
-    min_code: [17]u32 = [_]u32{0} ** 17,
-    max_code_plus1: [17]u32 = [_]u32{0} ** 17, // maxcode + 1 to avoid signed
-    val_offset: [17]usize = [_]usize{0} ** 17,
+    min_code: [17]u32 = @splat(0),
+    max_code_plus1: [17]u32 = @splat(0), // maxcode + 1 to avoid signed
+    val_offset: [17]usize = @splat(0),
     valid: bool = false,
 
     const FAST_BITS = 9;
@@ -251,9 +251,9 @@ fn decodeMemory(allocator: Allocator, data: []const u8) !Image {
         return JpegError.InvalidSignature;
     }
 
-    var quantization_tables: [4][64]u16 = [_][64]u16{[_]u16{0} ** 64} ** 4;
-    var dc_huffman_tables: [4]HuffmanTable = [_]HuffmanTable{.{}} ** 4;
-    var ac_huffman_tables: [4]HuffmanTable = [_]HuffmanTable{.{}} ** 4;
+    var quantization_tables: [4][64]u16 = @splat(@splat(@as(u16, 0)));
+    var dc_huffman_tables: [4]HuffmanTable = @splat(.{});
+    var ac_huffman_tables: [4]HuffmanTable = @splat(.{});
     var components: [4]Component = undefined;
     var num_components: u8 = 0;
     var width: u32 = 0;
@@ -660,7 +660,7 @@ fn decodeScanData(
 
                 for (0..v_blocks) |bv| {
                     for (0..h_blocks) |bh| {
-                        var block: [64]i32 = [_]i32{0} ** 64;
+                        var block: [64]i32 = @splat(0);
 
                         const dc_ht = &dc_huffman_tables[comp.dc_table];
                         const dc_cat = try bits.decodeHuffman(dc_ht);
@@ -780,7 +780,7 @@ fn resampleAndConvert(
 
     // Allocate temp row buffers for components that need resampling
     var row_bufs: [4][]u8 = undefined;
-    var needs_buf: [4]bool = .{false} ** 4;
+    var needs_buf: [4]bool = @splat(false);
     errdefer for (0..num_components) |ci| {
         if (needs_buf[ci]) allocator.free(row_bufs[ci]);
     };

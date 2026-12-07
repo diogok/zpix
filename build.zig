@@ -25,9 +25,7 @@ pub fn build(b: *std.Build) void {
     // Run step
     const run_cmd = b.addRunArtifact(exe);
     run_cmd.step.dependOn(b.getInstallStep());
-    if (b.args) |args| {
-        run_cmd.addArgs(args);
-    }
+    run_cmd.addPassthruArgs();
     const run_step = b.step("run", "Run the CLI");
     run_step.dependOn(&run_cmd.step);
 
@@ -68,13 +66,13 @@ pub fn build(b: *std.Build) void {
     const run_error_tests = b.addRunArtifact(error_tests);
 
     // Translate the aggregated stb header once; consumers import it as `c`.
-    const translate_stb = b.addTranslateC(.{
-        .root_source_file = b.path("reference/stb.h"),
+    const stb_translator: @import("translate_c").Translator = .init(b.dependency("translate_c", .{}), .{
+        .c_source_file = b.path("reference/stb.h"),
         .target = target,
         .optimize = optimize,
     });
-    translate_stb.addIncludePath(b.path("reference"));
-    const stb_c_mod = translate_stb.createModule();
+    stb_translator.addIncludePath(b.path("reference"));
+    const stb_c_mod = stb_translator.mod;
 
     // Integration tests: compare zpix output against stb_image (C reference).
     // The stb C dependency is only compiled when these targets are requested.
@@ -169,15 +167,13 @@ pub fn build(b: *std.Build) void {
 
     const run_bench = b.addRunArtifact(bench);
     run_bench.step.dependOn(b.getInstallStep());
-    if (b.args) |args| {
-        run_bench.addArgs(args);
-    }
+    run_bench.addPassthruArgs();
     const bench_step = b.step("bench", "Run benchmarks (zpix vs stb_image)");
     bench_step.dependOn(&run_bench.step);
 
     // Format step
     const fmt = b.addFmt(.{
-        .paths = &.{ "src", "test" },
+        .paths = b.pathList(&.{ "src", "test" }),
     });
     const fmt_step = b.step("fmt", "Format source code");
     fmt_step.dependOn(&fmt.step);
